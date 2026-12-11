@@ -59,14 +59,18 @@ const CERT = [["org","Organization name"],["addr","Address / contact line"],["do
 const person = {name:"Arun Kumar", reg:"123456789", dept:"Electronics and Communication Engineering", year:"Third year", college:"XYZ College of Engineering", email:"arun@example.com", phone:"90000 00000", company:"ABC Technologies Pvt. Ltd.", caddr:"No. 12, Anna Salai, Chennai - 600002", skills:"Python, C and basic electronics", today:"2026-11-15"};
 const short = {domain:"Artificial Intelligence and Robotics", start:"2026-12-01", end:"2026-12-05"};
 const long = {domain:"Data Science", start:"2027-05-03", end:"2027-06-02"};
-const SAMPLE = {inapp:{...person, ...short}, incert:{...DEF, ...short}, itapp:{...person, ...long, today:"2027-04-05"},
-  itcert:{...DEF, ...long, project:"Student Performance Prediction", idate:"2027-06-03"}};
+const SAMPLE = {inapp:{...person, ...short}, incert:{...DEF, ...short, certno:"ITC/2026/001", days:"5"}, itapp:{...person, ...long, today:"2027-04-05"},
+  itcert:{...DEF, ...long, project:"Student Performance Prediction", idate:"2027-06-03", certno:"INT/2027/001", days:"31"}};
 const TABS = {inapp:"Inplant application", incert:"Inplant certificate", itapp:"Internship application", itcert:"Internship certificate"};
 const isCert = () => tab.endsWith("cert");
 const $ = id => document.getElementById(id);
 let state = {}; try { state = JSON.parse(localStorage.getItem("docs")) || {}; } catch {}
 let tab = TABS[state.tab] ? state.tab : "incert";
 for (const t in TABS) if (state[t]) state[t] = {...SAMPLE[t], ...state[t]};   // add newly introduced fields
+if (!state.filled) {                       // fill the once-blank new boxes with samples, one time only
+  for (const t of ["incert","itcert"]) if (state[t]) for (const k of ["certno","days"]) state[t][k] ||= SAMPLE[t][k];
+  state.filled = true;
+}
 const data = () => state[tab] ||= {...SAMPLE[tab]};
 const save = () => { try { localStorage.setItem("docs", JSON.stringify(state)); } catch { alert("Could not save. Try a smaller logo."); } };
 const d = s => s ? s.split("-").reverse().join("/") : "________";
@@ -90,7 +94,13 @@ function show() {
     if (type === "date") el.type = "date";
     if (type === "area") { el.rows = 5; el.wrap = "off"; }
     el.value = v[key] || "";
-    el.oninput = () => { v[key] = el.value; if (!isCert() && !v.edited) $("letter").value = v.letter = compose(v); save(); };
+    el.dataset.k = key;
+    el.oninput = () => { v[key] = el.value;
+      if (isCert() && (key === "start" || key === "end")) {
+        const n = Math.round((new Date(v.end) - new Date(v.start)) / 86400000) + 1;
+        v.days = n > 0 ? String(n) : "";
+        const box = document.querySelector('[data-k="days"]'); if (box) box.value = v.days;
+      } if (!isCert() && !v.edited) $("letter").value = v.letter = compose(v); save(); };
     label.append(el); $("fields").append(label);
   }
   if (isCert()) {
