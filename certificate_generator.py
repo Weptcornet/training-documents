@@ -35,6 +35,11 @@ CONFIG = dict(
     stitle="Training Manager",
     place="Chennai",
     idate=date(2026, 12, 9),
+    lbl_reg="Reg. No.",
+    lbl_date="Date:",
+    lbl_place="Place:",
+    certno="",      # blank = automatic
+    days="",        # blank = calculated from the dates
 )
 STUDENTS = [
     "Arun Kumar, 123456789, Electronics and Communication Engineering, XYZ College of Engineering",
@@ -229,13 +234,25 @@ def certificate(c, row, number, cfg, logo):
     fmt = lambda d: d.strftime("%d/%m/%Y")
     days = (cfg["end"] - cfg["start"]).days + 1
 
+    if cfg.get("days"):
+        days = cfg["days"]
+    prefix = "INT" if cfg.get("kind") == "Internship Training" else "ITC"
+    certno = f"{prefix}/{cfg['idate'].year}/{number:03d}"
+    custom = cfg.get("certno", "")
+    if custom:                  # for batches, count up from the last digits
+        head = custom.rstrip("0123456789")
+        tail = custom[len(head):]
+        certno = head + str(int(tail) + number - 1).zfill(len(tail)) if tail else custom
+        if not tail and number > 1:
+            certno = f"{custom}-{number}"
+
     background(c)
     watermark(c)
     frames(c)
     corners(c)
     if logo:
         c.drawImage(ImageReader(logo), 92, Y(152), 78, 78, preserveAspectRatio=True, mask="auto")
-    text(c, W - 205, 124, f"No. {'INT' if cfg.get('kind') == 'Internship Training' else 'ITC'}/{cfg['idate'].year}/{number:03d}", "Helvetica", 12.5, SOFT, "r", 0.6)
+    text(c, W - 205, 124, f"No. {certno}", "Helvetica", 12.5, SOFT, "r", 0.6)
 
     org = cfg["org"].upper()
     text(c, W / 2, 84, org, F["bold"], fit(org, F["bold"], 25, 620, 5), spacing=5)
@@ -259,10 +276,10 @@ def certificate(c, row, number, cfg, logo):
 
     b = lambda s: f"<b>{escape(s)}</b>"
     body = (
-        (f"(Reg. No. {b(reg)}) " if reg else "")
+        (f"({escape(cfg['lbl_reg'])} {b(reg)}) " if reg else "")
         + f"of {b(dept)}, {b(college)}, for successfully completing {cfg.get('kind', 'Inplant Training')} in "
         + f"{b(cfg['domain'])} at {b(cfg['org'])} from {b(fmt(cfg['start']))} to {b(fmt(cfg['end']))}"
-        + (f" ({days} days)" if days > 0 else "")
+        + (f" ({escape(str(days))} days)" if str(days) not in ("", "0") else "")
         + f", working on the project {b('“' + cfg['project'] + '”')}. "
         + f"The student’s conduct and performance were {b(cfg['remark'])}."
     )
@@ -278,8 +295,8 @@ def certificate(c, row, number, cfg, logo):
     para.drawOn(c, (W - 800) / 2, Y(404 + height))
 
     seal(c)
-    text(c, 190, H - 90, f"Date: {fmt(cfg['idate'])}", "Helvetica", 13.5, SOFT, "l")
-    text(c, 190, H - 68, f"Place: {cfg['place']}", "Helvetica", 13.5, SOFT, "l")
+    text(c, 190, H - 90, f"{cfg['lbl_date']} {fmt(cfg['idate'])}".strip(), "Helvetica", 13.5, SOFT, "l")
+    text(c, 190, H - 68, f"{cfg['lbl_place']} {cfg['place']}".strip(), "Helvetica", 13.5, SOFT, "l")
     cx = W - 190 - 125
     c.setStrokeColor(SOFT)
     c.setLineWidth(1)

@@ -55,7 +55,7 @@ iframe{width:100%;height:100%;border:0;background:#dfe3ec} [hidden]{display:none
 <script>
 const DEF = __DEFAULTS__;
 const APP = [["name","Your name"],["reg","Register number"],["dept","Department"],["year","Year of study"],["college","College"],["email","Email"],["phone","Phone"],["company","Company name"],["caddr","Company address"],["domain","Training domain"],["start","Start date","date"],["end","End date","date"],["skills","Skills"],["today","Application date","date"]];
-const CERT = [["org","Organization name"],["addr","Address / contact line"],["domain","Training domain"],["project","Project / topic"],["start","Start date","date"],["end","End date","date"],["remark","Performance"],["sname","Signatory"],["stitle","Designation"],["place","Place"],["idate","Issue date","date"],["students","Students: one per line (Name, Reg. No., Department, College)","area"]];
+const CERT = [["org","Organization name"],["addr","Address / contact line"],["domain","Training domain"],["project","Project / topic"],["start","Start date","date"],["end","End date","date"],["remark","Performance"],["sname","Signatory"],["stitle","Designation"],["place","Place"],["idate","Issue date","date"],["students","Students: one per line (Name, Reg. No., Department, College)","area"],["certno","Certificate number (blank = automatic)"],["days","Number of days (blank = automatic)"],["lbl_reg","Label for register number"],["lbl_date","Label for date"],["lbl_place","Label for place"]];
 const person = {name:"Arun Kumar", reg:"123456789", dept:"Electronics and Communication Engineering", year:"Third year", college:"XYZ College of Engineering", email:"arun@example.com", phone:"90000 00000", company:"ABC Technologies Pvt. Ltd.", caddr:"No. 12, Anna Salai, Chennai - 600002", skills:"Python, C and basic electronics", today:"2026-11-15"};
 const short = {domain:"Artificial Intelligence and Robotics", start:"2026-12-01", end:"2026-12-05"};
 const long = {domain:"Data Science", start:"2027-05-03", end:"2027-06-02"};
@@ -66,6 +66,7 @@ const isCert = () => tab.endsWith("cert");
 const $ = id => document.getElementById(id);
 let state = {}; try { state = JSON.parse(localStorage.getItem("docs")) || {}; } catch {}
 let tab = TABS[state.tab] ? state.tab : "incert";
+for (const t in TABS) if (state[t]) state[t] = {...SAMPLE[t], ...state[t]};   // add newly introduced fields
 const data = () => state[tab] ||= {...SAMPLE[tab]};
 const save = () => { try { localStorage.setItem("docs", JSON.stringify(state)); } catch { alert("Could not save. Try a smaller logo."); } };
 const d = s => s ? s.split("-").reverse().join("/") : "________";
